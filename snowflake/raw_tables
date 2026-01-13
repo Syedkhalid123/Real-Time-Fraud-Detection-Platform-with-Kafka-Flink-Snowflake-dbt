@@ -1,0 +1,39 @@
+CREATE OR REPLACE TABLE FRAUD_DB.CURATED.VALID_EVENTS (
+  event_id        STRING,
+  session_id      STRING,
+  user_id         STRING,
+  event_type      STRING,
+  event_time      TIMESTAMP_TZ,
+  amount          NUMBER,
+  currency        STRING,
+  merchant_id     STRING,
+  payment_method  STRING,
+  device_type     STRING,
+  os              STRING,
+  ip_address      STRING,
+  country         STRING,
+  city            STRING,
+  source          STRING,
+  schema_version  NUMBER,
+  ingested_at     TIMESTAMP_TZ DEFAULT CURRENT_TIMESTAMP()
+);
+
+CREATE OR REPLACE TABLE FRAUD_DB.CURATED.FRAUD_EVENTS (
+  event_id        STRING,
+  session_id      STRING,
+  user_id         STRING,
+  event_type      STRING,
+  event_time      TIMESTAMP_TZ,
+  amount          NUMBER,
+  currency        STRING,
+  merchant_id     STRING,
+  payment_method  STRING,
+  device_type     STRING,
+  os              STRING,
+  ip_address      STRING,
+  country         STRING,
+  city            STRING,
+  source          STRING,
+  schema_version  NUMBER,
+  ingested_at     TIMESTAMP_TZ DEFAULT CURRENT_TIMESTAMP()
+);

@@ -1,0 +1,8 @@
+venv/
+DBT_Snowflake/dbt-venv/
+__pycache__/
+*.log
+.DS_Store
+target/
+logs/
+profiles.yml

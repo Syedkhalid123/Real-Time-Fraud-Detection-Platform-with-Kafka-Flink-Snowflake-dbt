@@ -1,0 +1,101 @@
+CREATE OR REPLACE STREAM FRAUD_DB.CURATED.VALID_EVENTS_RAW_STREAM
+ON TABLE FRAUD_DB.CURATED.VALID_EVENTS_RAW;
+
+CREATE OR REPLACE STREAM FRAUD_DB.CURATED.FRAUD_EVENTS_RAW_STREAM
+ON TABLE FRAUD_DB.CURATED.FRAUD_EVENTS_RAW;
+
+CREATE OR REPLACE TASK FRAUD_DB.CURATED.LOAD_VALID_EVENTS_TASK
+WAREHOUSE = COMPUTE_WH
+SCHEDULE = '5 MINUTE'
+WHEN SYSTEM$STREAM_HAS_DATA('FRAUD_DB.CURATED.VALID_EVENTS_RAW_STREAM')
+AS
+INSERT INTO FRAUD_DB.CURATED.VALID_EVENTS (
+  event_id,
+  session_id,
+  user_id,
+  event_type,
+  event_time,
+  amount,
+  currency,
+  merchant_id,
+  payment_method,
+  device_type,
+  os,
+  ip_address,
+  country,
+  city,
+  source,
+  schema_version
+)
+SELECT
+  payload:event_id::STRING,
+  payload:session_id::STRING,
+  payload:user_id::STRING,
+  payload:event_type::STRING,
+  payload:event_time::TIMESTAMP_TZ,
+  payload:amount::NUMBER,
+  payload:currency::STRING,
+  payload:merchant_id::STRING,
+  payload:payment_method::STRING,
+  payload:device_type::STRING,
+  payload:os::STRING,
+  payload:ip_address::STRING,
+  payload:country::STRING,
+  payload:city::STRING,
+  payload:source::STRING,
+  payload:schema_version::NUMBER
+FROM FRAUD_DB.CURATED.VALID_EVENTS_RAW_STREAM;
+
+
+CREATE OR REPLACE TASK FRAUD_DB.CURATED.LOAD_FRAUD_EVENTS_TASK
+WAREHOUSE = COMPUTE_WH
+SCHEDULE = '5 MINUTE'
+WHEN SYSTEM$STREAM_HAS_DATA('FRAUD_DB.CURATED.FRAUD_EVENTS_RAW_STREAM')
+AS
+INSERT INTO FRAUD_DB.CURATED.FRAUD_EVENTS (
+  event_id,
+  session_id,
+  user_id,
+  event_type,
+  event_time,
+  amount,
+  currency,
+  merchant_id,
+  payment_method,
+  device_type,
+  os,
+  ip_address,
+  country,
+  city,
+  source,
+  schema_version
+)
+SELECT
+  payload:event_id::STRING,
+  payload:session_id::STRING,
+  payload:user_id::STRING,
+  payload:event_type::STRING,
+  payload:event_time::TIMESTAMP_TZ,
+  payload:amount::NUMBER,
+  payload:currency::STRING,
+  payload:merchant_id::STRING,
+  payload:payment_method::STRING,
+  payload:device_type::STRING,
+  payload:os::STRING,
+  payload:ip_address::STRING,
+  payload:country::STRING,
+  payload:city::STRING,
+  payload:source::STRING,
+  payload:schema_version::NUMBER
+FROM FRAUD_DB.CURATED.FRAUD_EVENTS_RAW_STREAM;
+
+
+
+show tasks;
+
+
+ALTER TASK FRAUD_DB.CURATED.LOAD_VALID_EVENTS_TASK RESUME;
+ALTER TASK FRAUD_DB.CURATED.LOAD_FRAUD_EVENTS_TASK RESUME;
+
+ALTER TASK FRAUD_DB.CURATED.LOAD_VALID_EVENTS_TASK SUSPEND;
+ALTER TASK FRAUD_DB.CURATED.LOAD_FRAUD_EVENTS_TASK SUSPEND;
